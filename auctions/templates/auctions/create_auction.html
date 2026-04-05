@@ -1,0 +1,13 @@
+{% extends 'auctions/base.html' %} {% block title %}Создать аукцион{% endblock %} {% block content %}
+<h1>Создать аукцион</h1>
+
+<form method="post" enctype="multipart/form-data">
+  {% csrf_token %} {{ form.as_p }}
+  <button
+    type="submit"
+    style="padding: 5px 10px; border-radius: 5px; background-color: #007bff; color: white; border: none; cursor: pointer"
+  >
+    Создать
+  </button>
+</form>
+{% endblock %}

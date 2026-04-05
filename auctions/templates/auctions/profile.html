@@ -1,0 +1,61 @@
+{% extends 'auctions/base.html' %} {% block title %}Профиль {{ user_profile.username }}{% endblock %} {% block content %}
+
+<h1>Профиль: {{ user_profile.username }}</h1>
+
+<h2>Созданные аукционы</h2>
+<div style="display: flex; flex-wrap: wrap; gap: 20px">
+  {% for auction in created_auctions %}
+  <div style="border: 1px solid #ddd; border-radius: 10px; padding: 15px; width: 260px; box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1)">
+    {% if auction.image %}
+    <img src="{{ auction.image.url }}" style="width: 100%; border-radius: 10px" />
+    {% endif %}
+    <h3>{{ auction.title }}</h3>
+    <p style="color: gray">{{ auction.description|truncatechars:80 }}</p>
+    <p><strong>Цена:</strong> {{ auction.current_price }}</p>
+    <p>
+      {% if auction.is_active %}
+      <span style="color: green">Активен</span>
+      {% else %}
+      <span style="color: red">Завершён</span>
+      {% endif %}
+    </p>
+    <p><small>До конца: {{ auction.end_time }}</small></p>
+    <p><small>Автор: {{ auction.owner.username }}</small></p>
+    <a href="{% url 'auction_detail' auction.pk %}">
+      <button>Открыть</button>
+    </a>
+  </div>
+  {% empty %}
+  <p>Пользователь не создавал аукционы.</p>
+  {% endfor %}
+</div>
+
+<h2>Участвовал в аукционах</h2>
+<div style="display: flex; flex-wrap: wrap; gap: 20px">
+  {% for auction in participated_auctions %}
+  <div style="border: 1px solid #ddd; border-radius: 10px; padding: 15px; width: 260px; box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1)">
+    {% if auction.image %}
+    <img src="{{ auction.image.url }}" style="width: 100%; border-radius: 10px" />
+    {% endif %}
+    <h3>{{ auction.title }}</h3>
+    <p style="color: gray">{{ auction.description|truncatechars:80 }}</p>
+    <p><strong>Цена:</strong> {{ auction.current_price }}</p>
+    <p>
+      {% if auction.is_active %}
+      <span style="color: green">Активен</span>
+      {% else %}
+      <span style="color: red">Завершён</span>
+      {% endif %}
+    </p>
+    <p><small>До конца: {{ auction.end_time }}</small></p>
+    <p><small>Автор: {{ auction.owner.username }}</small></p>
+    <a href="{% url 'auction_detail' auction.pk %}">
+      <button>Открыть</button>
+    </a>
+  </div>
+  {% empty %}
+  <p>Пользователь не делал ставки.</p>
+  {% endfor %}
+</div>
+
+{% endblock %}

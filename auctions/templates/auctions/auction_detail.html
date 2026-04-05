@@ -1,0 +1,114 @@
+{% extends 'auctions/base.html' %} {% load tz %} {% block title %}{{ auction.title }}{% endblock %} {% block content %}
+
+<div style="max-width: 700px; margin: 30px auto; font-family: Arial, sans-serif">
+  <!-- Карточка товара -->
+  <div style="border: 1px solid #ccc; border-radius: 10px; padding: 20px; box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1); margin-bottom: 30px">
+    <h1 style="text-align: center; margin-bottom: 10px">{{ auction.title }}</h1>
+
+    {% if auction.image %}
+    <img src="{{ auction.image.url }}" style="width: 100%; border-radius: 10px; margin-bottom: 15px" />
+    {% endif %}
+
+    <p style="margin-bottom: 10px">{{ auction.description }}</p>
+    <p><strong>Текущая цена:</strong> {{ auction.current_price }}</p>
+    <p><strong>Создатель:</strong> {{ auction.owner.username }}</p>
+
+    <div id="timer" style="font-weight: bold; color: green; margin: 15px 0"></div>
+
+    {% if auction.end_time|localtime > now %}
+    <form method="post" style="margin-bottom: 20px">
+      {% csrf_token %}
+      <input
+        type="number"
+        step="0.01"
+        name="bid_amount"
+        placeholder="Введите сумму"
+        required
+        style="padding: 5px; width: 150px; margin-right: 10px; border: 1px solid #ccc; border-radius: 5px"
+      />
+      <button
+        type="submit"
+        style="padding: 5px 10px; border-radius: 5px; background-color: #007bff; color: white; border: none; cursor: pointer"
+      >
+        Сделать ставку
+      </button>
+    </form>
+    {% endif %} {% if messages %}
+    <ul style="margin-top: 10px; color: blue">
+      {% for message in messages %}
+      <li>{{ message }}</li>
+      {% endfor %}
+    </ul>
+    {% endif %}
+
+    <h2>Ставки</h2>
+    <ul>
+      {% for bid in bids %}
+      <li>{{ bid.user.username }} — {{ bid.amount }}</li>
+      {% empty %}
+      <li>Ставок пока нет.</li>
+      {% endfor %}
+    </ul>
+  </div>
+
+  <!-- Комментарии -->
+  <div style="border: 1px solid #ccc; border-radius: 10px; padding: 15px; box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05)">
+    <h2>Комментарии</h2>
+
+    {% if user.is_authenticated %}
+    <form method="post" style="margin-bottom: 20px">
+      {% csrf_token %} {{ comment_form.text }}
+      <button
+        type="submit"
+        style="padding: 5px 10px; border-radius: 5px; background-color: #28a745; color: white; border: none; cursor: pointer"
+      >
+        Добавить комментарий
+      </button>
+    </form>
+    {% else %}
+    <p>Войдите, чтобы оставить комментарий.</p>
+    {% endif %}
+
+    <div>
+      {% for comment in comments %}
+      <div style="border-bottom: 1px solid #eee; padding: 10px 0; word-wrap: break-word">
+        <strong>{{ comment.user.username }}</strong> <small>{{ comment.created_at }}</small>
+        <p>{{ comment.text }}</p>
+      </div>
+      {% empty %}
+      <p>Комментариев пока нет.</p>
+      {% endfor %}
+    </div>
+  </div>
+</div>
+
+<script>
+  const endTime = new Date("{{ auction.end_time|date:'Y-m-d H:i:s' }}").getTime();
+  const timerElement = document.getElementById("timer");
+
+  function updateTimer() {
+    const now = new Date().getTime();
+    const distance = endTime - now;
+
+    if (distance <= 0) {
+      timerElement.style.color = "red";
+      timerElement.innerHTML = "Аукцион завершён";
+      clearInterval(interval);
+      const form = document.querySelector("form");
+      if (form) form.style.display = "none";
+      return;
+    }
+
+    const days = Math.floor(distance / (1000 * 60 * 60 * 24));
+    const hours = Math.floor((distance % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+    const minutes = Math.floor((distance % (1000 * 60 * 60)) / (1000 * 60));
+    const seconds = Math.floor((distance % (1000 * 60)) / 1000);
+
+    timerElement.innerHTML = `Осталось: ${days} дн. ${hours} ч. ${minutes} мин. ${seconds} сек.`;
+  }
+
+  updateTimer();
+  const interval = setInterval(updateTimer, 1000);
+</script>
+
+{% endblock %}

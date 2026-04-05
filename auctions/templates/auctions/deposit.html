@@ -1,0 +1,38 @@
+{% extends 'auctions/base.html' %} {% block title %}Пополнение баланса{% endblock %} {% block content %}
+
+<h1>Пополнение баланса</h1>
+
+<p>Ваш баланс: {{ profile.balance }} ₽</p>
+
+<form id="deposit-form" method="post">
+  {% csrf_token %}
+  <label for="amount">Сумма пополнения (₽):</label>
+  <input type="number" id="amount" name="amount" min="1" step="1" required />
+  <button
+    type="submit"
+    id="checkout-button"
+    style="padding: 5px 10px; border-radius: 5px; background-color: #6772e5; color: white; border: none; cursor: pointer"
+  >
+    Пополнить через Stripe
+  </button>
+</form>
+
+<script src="https://js.stripe.com/v3/"></script>
+<script>
+  const stripe = Stripe("{{ stripe_public_key }}");
+
+  const form = document.getElementById("deposit-form");
+  form.addEventListener("submit", async (e) => {
+    e.preventDefault();
+
+    const amount = document.getElementById("amount").value;
+    if (!amount || amount <= 0) {
+      alert("Введите корректную сумму!");
+      return;
+    }
+
+    form.submit();
+  });
+</script>
+
+{% endblock %}

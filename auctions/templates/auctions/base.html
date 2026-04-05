@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="UTF-8" />
+    <title>{% block title %}Аукцион{% endblock %}</title>
+    <style>
+      body {
+        font-family: Arial, sans-serif;
+        margin: 0;
+        padding: 0;
+      }
+      header {
+        background: #333;
+        color: white;
+        padding: 10px 20px;
+      }
+      nav {
+        display: flex;
+        justify-content: space-between; /* распределяем элементы по краям */
+        align-items: center;
+      }
+      .nav-left,
+      .nav-right {
+        display: flex;
+        align-items: center;
+      }
+      nav a {
+        color: white;
+        margin-right: 15px;
+        text-decoration: none;
+      }
+      nav a:hover {
+        text-decoration: underline;
+      }
+      main {
+        padding: 20px;
+      }
+      footer {
+        background: #f0f0f0;
+        padding: 10px;
+        text-align: center;
+      }
+      ul {
+        list-style: none;
+        padding: 0;
+      }
+      li {
+        margin-bottom: 5px;
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <nav>
+        <div class="nav-left">
+          <a href="{% url 'auction_list' %}">Аукционы</a>
+          {% if user.is_authenticated %}
+          <a href="{% url 'create_auction' %}">Создать аукцион</a>
+          {% endif %}
+        </div>
+
+        <div class="nav-right">
+          {% if user.is_authenticated %}
+          <span style="margin-right: 10px">Баланс: {{ user.profile.balance }}₽</span>
+          <a
+            href="{% url 'deposit' %}"
+            style="background: #4caf50; color: white; padding: 5px 10px; border-radius: 4px; text-decoration: none; margin-right: 15px"
+          >
+            Пополнить
+          </a>
+          <a href="{% url 'profile' user.username %}">Профиль</a>
+          <a href="{% url 'logout' %}">Выйти</a>
+          {% else %}
+          <a href="{% url 'login' %}">Войти</a>
+          <a href="{% url 'register' %}">Регистрация</a>
+          {% endif %}
+        </div>
+      </nav>
+    </header>
+
+    <main>{% block content %}{% endblock %}</main>
+
+    <footer>
+      <p>© 2026 MoriAuctions</p>
+    </footer>
+  </body>
+</html>

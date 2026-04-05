@@ -1,0 +1,5 @@
+{% extends "auctions/base.html" %} {% block content %}
+<h2>Пополнение прошло успешно!</h2>
+<p>Ваш баланс был успешно обновлён.</p>
+<a href="{% url 'profile' username=request.user.username %}">Перейти в профиль</a>
+{% endblock %}
