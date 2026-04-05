@@ -265,3 +265,12 @@ def finalize_auction(request, pk):
 
   messages.success(request, f"Аукцион завершён! Победитель: {winner.username}, ставка: {highest_bid.amount}₽")
   return redirect('auction_detail', pk=pk)
+
+
+def process_payment(user, amount):
+    charge = stripe.Charge.create(
+        amount=amount,
+        currency="usd",
+        customer=user.stripe_customer_id
+    )
+    return charge["status"] == "succeeded"
